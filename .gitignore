@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+state/trades.jsonl
+state/heartbeat.json
+state/.reflection_marker
+state/.volume_probe
+state/cron_prompt.txt
+state/sync_trades.py
+.env
+Dockerfile.bak
+Dockerfile.test
+pyproject.toml
+uv.lock
+state/hypotheses.jsonl

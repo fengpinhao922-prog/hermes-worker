@@ -1,0 +1,51 @@
+version: "03"
+# Al Brooks Price Action Strategy — 基于价格行为，不依赖滞后指标
+entry:
+  # 信号K线类型：bull_reversal, bear_reversal, high_close, low_close, inside_bar, outside_bar
+  signal_bar: high_close          # 收盘价接近最高价的强势K线
+
+  # 入场模式：H1=上涨趋势第一次回调突破, H2=第二次回调, L1/L2=下跌趋势中
+  pattern: h1                     # H1: 上涨趋势中回调后突破回调高点
+
+  # Always In 方向判断：基于连续更高的高点/低点 (HH/HL) vs 更低的高点/低点 (LH/LL)
+  always_in_direction: trend_following  # 只顺大势方向交易
+
+  # 信号K线最低信用度：1-5，5表示必须强信号（大实体、小影线、收盘在极端位置）
+  signal_quality_min: 3
+
+# 止损：永远设在信号K线极点以外（Al Brooks 铁律）
+stop_loss:
+  method: signal_bar_extreme      # 止损 = 信号K线最低点 - 1 tick (多头) 或 最高点 + 1 tick (空头)
+  atr_multiplier: 0.5             # 或在信号K线极点外再加 0.5 ATR 缓冲
+
+# 入场位置：在信号K线高点上方1 tick (stop entry) 或收盘价 (limit entry)
+entry_type: stop_entry            # stop_entry = 等待突破信号K线高点入场 (比 limit 更可靠)
+
+# 仓位与缩放 (Al Brooks 缩放法)
+position_size_r: 0.5              # 单次风险为本金的 0.5%
+scale_out:
+  enabled: true
+  first_target_ratio: 0.5         # 到达 1:1 盈亏比时，平仓 50%
+  first_target_rr: 1.0            # 第一目标 = 风险等额
+  runner_target_rr: 2.0           # 剩余持仓目标 = 2倍风险
+
+# 趋势过滤器：只依大势方向交易
+trend_filter:
+  enabled: true
+  period: 20                      # 20根K线
+  method: swing_points             # 判断更高的高点/低点 vs 更低的高点/低点
+
+# 避免在震荡区间交易 (Al Brooks: "Most money is lost in trading ranges")
+trading_range:
+  detect: true
+  min_range_width_pct: 0.3        # 低于 0.3% 的波动范围视为震荡，暂停交易
+  avoid: true
+
+# 楔形反转 (Three-Push / Wedge)
+wedge:
+  detect: true
+  push_count: 3                   # 第三推是衰竭信号
+
+# 突破缺口顺势 (Breakout Gap)
+breakout_gap:
+  follow: true                    # 强趋势中出现缺口时顺势入场
